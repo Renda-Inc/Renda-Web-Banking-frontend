@@ -17,6 +17,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { useIsBusiness } from "@/components/renda/mode";
+import { MoneyFlows, type Flow } from "@/components/renda/money-flows";
+import { useFinanceData, type Contact } from "@/components/renda/finance-data";
 import avatarMaya from "@/assets/avatar-maya.jpg";
 import avatarDaniel from "@/assets/avatar-daniel.jpg";
 import avatarPriya from "@/assets/avatar-priya.jpg";
@@ -133,6 +135,21 @@ function Overview() {
   const activity = business ? BUSINESS_ACTIVITY : PERSONAL_ACTIVITY;
 
   const [briefAction, setBriefAction] = useState<"pending" | "done" | "dismissed">("pending");
+  const { accounts: flowAccounts, contacts, receiving } = useFinanceData(business);
+  const [flow, setFlow] = useState<Flow>(null);
+  const [presetContact, setPresetContact] = useState<Contact | null>(null);
+
+  function sendTo(name: string) {
+    const match = contacts.find(
+      (c) => c.name === name || c.name.startsWith(`${name} `) || c.name.split(" ")[0] === name,
+    );
+    if (match) {
+      setPresetContact(match);
+      setFlow("send-renda");
+    } else {
+      setFlow("send-choice");
+    }
+  }
   const [showAllActivity, setShowAllActivity] = useState(false);
   const visibleActivity = showAllActivity ? activity : activity.slice(0, 3);
 
@@ -260,7 +277,7 @@ function Overview() {
           <p className="font-display text-[21px] font-semibold tracking-tight text-ink">
             {business ? "Recent payees" : "Recent people"}
           </p>
-          <button type="button" className="btn-solid hover:btn-solid-hover">
+          <button type="button" onClick={() => setFlow("send-choice")} className="btn-solid hover:btn-solid-hover">
             Send money
           </button>
         </div>
@@ -269,6 +286,7 @@ function Overview() {
             <button
               key={p.name}
               type="button"
+              onClick={() => sendTo(p.name)}
               className="group flex w-[112px] flex-col items-center gap-3 text-center"
             >
               {p.photo ? (
@@ -315,6 +333,16 @@ function Overview() {
           </button>
         ) : null}
       </section>
+
+      <MoneyFlows
+        flow={flow}
+        setFlow={setFlow}
+        accounts={flowAccounts}
+        contacts={contacts}
+        receiving={receiving}
+        presetContact={presetContact}
+        onPresetConsumed={() => setPresetContact(null)}
+      />
     </div>
   );
 }

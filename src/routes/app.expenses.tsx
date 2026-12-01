@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Paperclip, Search, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -74,6 +74,7 @@ function Expenses() {
   const [max, setMax] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [receipts, setReceipts] = useState<Record<string, string>>({});
 
   const merchants = useMemo(
     () => Array.from(new Set(expenses.map((x) => x.merchant))).sort(),
@@ -412,6 +413,18 @@ function Expenses() {
         onClose={() => setOpenId(null)}
         onUpdate={updateExpense}
         onRule={addRule}
+        receiptName={selected ? receipts[selected.id] : undefined}
+        onAttachReceipt={(name) =>
+          selected && setReceipts((r) => ({ ...r, [selected.id]: name }))
+        }
+        onRemoveReceipt={() =>
+          selected &&
+          setReceipts((r) => {
+            const next = { ...r };
+            delete next[selected.id];
+            return next;
+          })
+        }
       />
     </div>
   );
@@ -422,12 +435,19 @@ function ExpenseDetail({
   onClose,
   onUpdate,
   onRule,
+  receiptName,
+  onAttachReceipt,
+  onRemoveReceipt,
 }: {
   expense: Expense | null;
   onClose: () => void;
   onUpdate: (id: string, patch: Partial<Expense>) => void;
   onRule: (rule: { merchant: string; category: string }) => void;
+  receiptName?: string | undefined;
+  onAttachReceipt: (name: string) => void;
+  onRemoveReceipt: () => void;
 }) {
+  const fileRef = useRef<HTMLInputElement>(null);
   return (
     <Sheet open={!!expense} onOpenChange={(o) => !o && onClose()}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-[460px]">
@@ -518,13 +538,47 @@ function ExpenseDetail({
                   />
                 </div>
 
-                <Button
-                  variant="outline"
-                  className="w-full justify-start rounded-xl text-muted-foreground"
-                  onClick={() => toast("Receipt capture is coming soon to Renda Web")}
-                >
-                  <Paperclip className="mr-2 size-4" /> Attach receipt
-                </Button>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*,.pdf"
+                  className="hidden"
+                  onChange={(ev) => {
+                    const f = ev.target.files?.[0];
+                    if (f) {
+                      onAttachReceipt(f.name);
+                      toast.success("Receipt attached, Alfie matched it to this expense");
+                    }
+                    ev.target.value = "";
+                  }}
+                />
+                {receiptName ? (
+                  <div className="rounded-2xl bg-brand-soft px-5 py-4">
+                    <p className="flex items-center gap-2 text-[15px] font-medium text-ink">
+                      <Paperclip className="size-4 text-brand" strokeWidth={1.9} />
+                      {receiptName}
+                    </p>
+                    <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">
+                      Alfie read this receipt and matched the total and date to this expense. It is
+                      filed with the record for tax time.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={onRemoveReceipt}
+                      className="mt-2.5 text-[14px] font-medium text-brand hover:underline"
+                    >
+                      Remove receipt
+                    </button>
+                  </div>
+                ) : (
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start rounded-xl text-muted-foreground"
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    <Paperclip className="mr-2 size-4" /> Attach receipt
+                  </Button>
+                )}
 
                 <Button
                   className="w-full rounded-xl"

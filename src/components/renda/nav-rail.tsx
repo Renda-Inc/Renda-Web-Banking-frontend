@@ -30,9 +30,9 @@ const NAV = [
 ] as const;
 
 const PROFILE_ITEMS = [
-  { label: "My Profile", icon: UserRound },
-  { label: "My Renda Plan", icon: Sparkles },
-  { label: "Help", icon: HelpCircle },
+  { label: "My Profile", icon: UserRound, tab: "profile" },
+  { label: "My Renda Plan", icon: Sparkles, tab: "plan" },
+  { label: "Help", icon: HelpCircle, tab: "help" },
 ] as const;
 
 const APPEARANCES: { value: Appearance; label: string; icon: typeof Sun }[] = [
@@ -116,7 +116,14 @@ export function NavRail() {
           <Moon className="hidden size-[19px] dark:block" strokeWidth={1.85} />
         </button>
 
-        <button type="button" aria-label="Settings" title="Settings" className={railBtn}>
+        <button
+          type="button"
+          aria-label="Settings"
+          title="Settings"
+          onClick={() => navigate({ to: "/app/settings", search: { tab: "profile" } })}
+          data-active={pathname.startsWith("/app/settings")}
+          className={`${railBtn} data-[active=true]:bg-brand/12 data-[active=true]:text-brand`}
+        >
           <Settings className="size-[19px]" strokeWidth={1.85} />
         </button>
 
@@ -171,11 +178,14 @@ export function NavRail() {
               </div>
             </div>
             <div className="my-1.5 h-px bg-hairline" />
-            {PROFILE_ITEMS.map(({ label, icon: Icon }) => (
+            {PROFILE_ITEMS.map(({ label, icon: Icon, tab }) => (
               <button
                 key={label}
                 type="button"
-                onClick={() => setMenu(null)}
+                onClick={() => {
+                  setMenu(null);
+                  navigate({ to: "/app/settings", search: { tab } });
+                }}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] text-ink transition-colors duration-150 hover:bg-secondary"
               >
                 <Icon className="size-[17px] text-muted-foreground" strokeWidth={1.8} />

@@ -19,6 +19,7 @@ import { Route as AppFinanceRouteImport } from './routes/app.finance'
 import { Route as AppGoalsRouteImport } from './routes/app.goals'
 import { Route as AppInsightsRouteImport } from './routes/app.insights'
 import { Route as AppOverviewRouteImport } from './routes/app.overview'
+import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppTaxesRouteImport } from './routes/app.taxes'
 
 const IndexRoute = IndexRouteImport.update({
@@ -71,6 +72,11 @@ const AppOverviewRoute = AppOverviewRouteImport.update({
   path: '/overview',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTaxesRoute = AppTaxesRouteImport.update({
   id: '/taxes',
   path: '/taxes',
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/app/goals': typeof AppGoalsRoute
   '/app/insights': typeof AppInsightsRoute
   '/app/overview': typeof AppOverviewRoute
+  '/app/settings': typeof AppSettingsRoute
   '/app/taxes': typeof AppTaxesRoute
   '/app/': typeof AppIndexRoute
 }
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/app/goals': typeof AppGoalsRoute
   '/app/insights': typeof AppInsightsRoute
   '/app/overview': typeof AppOverviewRoute
+  '/app/settings': typeof AppSettingsRoute
   '/app/taxes': typeof AppTaxesRoute
   '/app': typeof AppIndexRoute
 }
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/app/goals': typeof AppGoalsRoute
   '/app/insights': typeof AppInsightsRoute
   '/app/overview': typeof AppOverviewRoute
+  '/app/settings': typeof AppSettingsRoute
   '/app/taxes': typeof AppTaxesRoute
   '/app/': typeof AppIndexRoute
 }
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
     | '/app/goals'
     | '/app/insights'
     | '/app/overview'
+    | '/app/settings'
     | '/app/taxes'
     | '/app/'
   fileRoutesByTo: FileRoutesByTo
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | '/app/goals'
     | '/app/insights'
     | '/app/overview'
+    | '/app/settings'
     | '/app/taxes'
     | '/app'
   id:
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/app/goals'
     | '/app/insights'
     | '/app/overview'
+    | '/app/settings'
     | '/app/taxes'
     | '/app/'
   fileRoutesById: FileRoutesById
@@ -234,6 +246,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOverviewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/settings': {
+      id: '/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/taxes': {
       id: '/app/taxes'
       path: '/taxes'
@@ -252,6 +271,7 @@ interface AppRouteChildren {
   AppGoalsRoute: typeof AppGoalsRoute
   AppInsightsRoute: typeof AppInsightsRoute
   AppOverviewRoute: typeof AppOverviewRoute
+  AppSettingsRoute: typeof AppSettingsRoute
   AppTaxesRoute: typeof AppTaxesRoute
   AppIndexRoute: typeof AppIndexRoute
 }
@@ -264,6 +284,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppGoalsRoute: AppGoalsRoute,
   AppInsightsRoute: AppInsightsRoute,
   AppOverviewRoute: AppOverviewRoute,
+  AppSettingsRoute: AppSettingsRoute,
   AppTaxesRoute: AppTaxesRoute,
   AppIndexRoute: AppIndexRoute,
 }

@@ -177,3 +177,26 @@ cardholder, and that receipt policy is now an enforcement mechanism
   missing list with chase status), card art + existing Information /
   Freeze / Security actions, activation for pending cards, and the
   activity trail. Personal cards unchanged.
+
+## Dead ends closed (user direction, 2026-11-30)
+
+The user asked for screens behind anything pending or any button that
+led nowhere. Audit found four, all fixed:
+
+- Alfie panel: the prompt chips and the composer were decorative. They
+  are now a working conversation: chips send immediately, typed
+  questions get Alfie replies drawn from the app's own sample facts
+  (keyword responder in alfie-panel.tsx), thread renders above the
+  composer.
+- Settings: the rail Settings button and the profile menu items (My
+  Profile, My Renda Plan, Help) led nowhere. There is now a real
+  /app/settings route with tabs via the `tab` search param: Profile
+  (editable, Renda ID copy), Plan (switchable plans), Notifications
+  (working toggles), Security (2FA, password change, session sign-out),
+  Help (FAQ accordion + support form with a sent state).
+- Overview: "Send money" and the Recent people/payees avatars were
+  inert. They now open the Finance MoneyFlows dialogs; a person opens
+  Send to a Renda user with that contact preset.
+- Expenses: "Attach receipt" was a coming-soon toast. It is now a real
+  attach flow (file picker, attached state with Alfie's match note,
+  remove), held in per-expense state in the Expenses screen.
